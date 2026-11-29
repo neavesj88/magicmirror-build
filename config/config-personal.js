@@ -95,7 +95,7 @@ let config = {
 			position: "middle_center",
 			config: {
 				label: "Atto 3",
-				haUrl: "http://homeassistant.local:8123",
+				haUrl: "http://homeassistant.home.neaves.au",
 				entities: {
 					battery: "sensor.atto_3_battery_level",
 					range: "sensor.atto_3_range",
