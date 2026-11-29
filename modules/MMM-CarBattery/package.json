@@ -1,0 +1,1 @@
+{ "name": "MMM-CarBattery", "version": "1.0.0", "description": "Car battery from Home Assistant, drawn as a battery", "main": "node_helper.js", "dependencies": {} }

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BYD battery bar options</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* Mockup only: the mirror's middle_center slot at real pixel size, three
+     ways of drawing the car battery under the BTC price. Each shows the car
+     parked and the car charging. Animations run in a browser. */
+  :root { --w: 400px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #fff; font-family: "Roboto Condensed", sans-serif; padding: 28px 32px 36px; }
+  h1 { font: 400 15px "Roboto", sans-serif; color: #777; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 56px; }
+  .opt > h2 { font: 700 15px "Roboto", sans-serif; color: #999; letter-spacing: 1.5px; text-transform: uppercase; margin: 0 0 14px; text-align: center; }
+  .opt > h2 b { color: #fff; }
+  .state { color: #555; font: 400 12px "Roboto", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 22px 0 8px; }
+  .slot { width: var(--w); margin: 0 auto; text-align: center; }
+
+  /* BTC, copied from MMM-BTCAud.css */
+  .btc-price { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 5px; }
+  .btc-icon { font-size: 28px; font-weight: bold; }
+  .btc-amount { font-size: 32px; font-weight: 300; letter-spacing: 1px; }
+  .btc-changes { display: flex; justify-content: center; gap: 20px; margin-bottom: 8px; font-size: 13px; }
+  .btc-chart { display: block; margin: 0 auto; }
+
+  .car { margin-top: 18px; }
+  .car-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #aaa; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .car-row .pct { font-size: 22px; color: #fff; font-weight: 300; letter-spacing: 0.5px; text-transform: none; }
+  .car-row .muted { color: #777; }
+  .bolt { display: inline-block; width: 10px; height: 14px; margin-right: 4px; vertical-align: -1px;
+          background: #fff; clip-path: polygon(55% 0, 0 58%, 42% 58%, 30% 100%, 100% 38%, 58% 38%); }
+  .charging .bolt { animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  /* A - rail */
+  .rail { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .rail i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,.55), #fff); box-shadow: 0 0 12px rgba(255,255,255,.6); }
+  .charging .rail i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0, rgba(255,255,255,.0) 30%, rgba(0,0,0,.55) 50%, transparent 70%); background-size: 200% 100%; animation: sweep 2.4s linear infinite; }
+  @keyframes sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+  /* B - cells */
+  .cells { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; }
+  .cells span { height: 14px; border-radius: 2px; background: rgba(255,255,255,.12); }
+  .cells span.on { background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.45); }
+  .charging .cells span.next { animation: cell 1.4s ease-in-out infinite; }
+  @keyframes cell { 0%,100% { background: rgba(255,255,255,.12); } 50% { background: rgba(255,255,255,.85); } }
+
+  /* C - battery */
+  .batt { position: relative; width: 300px; height: 64px; margin: 2px auto 0; border: 2px solid rgba(255,255,255,.75); border-radius: 10px; padding: 4px; }
+  .batt::after { content: ""; position: absolute; right: -9px; top: 20px; width: 6px; height: 20px; border-radius: 0 3px 3px 0; background: rgba(255,255,255,.75); }
+  .batt i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.42)); position: relative; overflow: hidden; }
+  .charging .batt i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); width: 40%; animation: flow 2.2s ease-in-out infinite; }
+  @keyframes flow { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  .batt b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 300; letter-spacing: 1px; }
+  .batt-sub { margin-top: 8px; font-size: 13px; color: #aaa; letter-spacing: 1px; text-transform: uppercase; }
+
+  footer { margin-top: 34px; color: #666; font: 400 13px/1.5 "Roboto", sans-serif; max-width: 1300px; }
+  footer b { color: #aaa; font-weight: 400; }
+</style>
+</head>
+<body>
+<h1>Car battery under the Bitcoin price · actual mirror size · pick A, B or C</h1>
+<div class="grid" id="grid"></div>
+<footer>
+  <b>Data:</b> BYD's own cloud (the account the BYD app uses), polled from the mirror. Shows % and range; while charging, the "full by" time.
+  Greys out with "last seen 3 h ago" if the car hasn't reported. Hidden overnight with the screen.
+</footer>
+
+<template id="btc">
+  <div class="btc-price"><span class="btc-icon">₿</span><span class="btc-amount">$142,318</span></div>
+  <div class="btc-changes"><span>24h: +1.24%</span><span>7d: −3.41%</span></div>
+  <svg class="btc-chart" width="400" height="150" viewBox="0 0 400 150">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <path d="M10 60 L45 52 L80 70 L115 64 L150 88 L185 80 L220 96 L255 84 L290 102 L325 90 L360 98 L390 82 L390 130 L10 130Z" fill="url(#g)"/>
+    <path d="M10 60 L45 52 L80 70 L115 64 L150 88 L185 80 L220 96 L255 84 L290 102 L325 90 L360 98 L390 82" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="390" cy="82" r="4" fill="#fff"/>
+    <g fill="rgba(255,255,255,.5)" font-size="10" font-family="sans-serif" text-anchor="middle">
+      <text x="10" y="145">Mon</text><text x="73" y="145">Tue</text><text x="137" y="145">Wed</text><text x="200" y="145">Thu</text><text x="263" y="145">Fri</text><text x="327" y="145">Sat</text><text x="390" y="145">Sun</text></g>
+  </svg>
+</template>
+
+<script>
+  const states = [
+    { label: "Parked", pct: 76, km: 318, charging: false },
+    { label: "Charging", pct: 42, km: 176, charging: true, full: "14:30" },
+  ];
+  const head = s => s.charging
+    ? `<span><span class="bolt"></span>Atto 3 · full ${s.full}</span><span class="pct">${s.pct}%</span>`
+    : `<span>Atto 3 <span class="muted">· ${s.km} km</span></span><span class="pct">${s.pct}%</span>`;
+  const opts = [
+    { key: "A", name: "Rail", draw: s => `<div class="car-row">${head(s)}</div><div class="rail"><i style="width:${s.pct}%"></i></div>` },
+    { key: "B", name: "Cells", draw: s => {
+        const lit = Math.round(s.pct / 5);
+        const cells = Array.from({ length: 20 }, (_, i) => `<span class="${i < lit ? "on" : i === lit ? "next" : ""}"></span>`).join("");
+        return `<div class="car-row">${head(s)}</div><div class="cells">${cells}</div>`; } },
+    { key: "C", name: "Battery", draw: s => `<div class="batt"><i style="width:${s.pct}%"></i><b>${s.charging ? '<span class="bolt" style="width:13px;height:19px;margin-right:8px"></span>' : ""}${s.pct}%</b></div>
+        <div class="batt-sub">${s.charging ? `Atto 3 · full by ${s.full}` : `Atto 3 · ${s.km} km`}</div>` },
+  ];
+  const btc = document.getElementById("btc").innerHTML;
+  document.getElementById("grid").innerHTML = opts.map(o => `
+    <div class="opt"><h2><b>${o.key}</b> · ${o.name}</h2>
+      ${states.map((s, i) => `<div class="state">${s.label}</div>
+        <div class="slot ${s.charging ? "charging" : ""}">${i === 0 ? btc : ""}<div class="car">${o.draw(s)}</div></div>`).join("")}
+    </div>`).join("");
+</script>
+</body>
+</html>

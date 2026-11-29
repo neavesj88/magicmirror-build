@@ -8,3 +8,6 @@ mirror-*.png
 docs/cheatsheet*
 # Claude Code local permissions can capture secrets from approved commands
 **/.claude/settings.local.json
+
+# Home Assistant tokens live on the device only (~/.config/mm-ha.token)
+*.token

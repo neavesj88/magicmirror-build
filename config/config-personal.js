@@ -87,6 +87,24 @@ let config = {
 			}
 		},
 		{
+			/* Car battery from Home Assistant (hass-byd-vehicle), straight under
+			 * the BTC price. The HA token is a file on the mirror only - see
+			 * modules/MMM-CarBattery/README.md. Entity ids are HA's names for the
+			 * car; find-entities.js in the module lists the real ones. */
+			module: "MMM-CarBattery",
+			position: "middle_center",
+			config: {
+				label: "Atto 3",
+				haUrl: "http://homeassistant.local:8123",
+				entities: {
+					battery: "sensor.atto_3_battery_level",
+					range: "sensor.atto_3_range",
+					charging: "binary_sensor.atto_3_charging",
+					remaining: "sensor.atto_3_charge_remaining_time",
+				},
+			}
+		},
+		{
 			/* Our own ticker, in place of the stock newsfeed module.
 			 *
 			 * The stock one polls every five minutes and sends no cache

@@ -31,7 +31,7 @@ Module.register("MMM-WallyMap", {
 		// Hidden while a trip is showing, and shown again once he is home, so
 		// the slot is never both at once and nothing has to be reconfigured
 		// when the trip ends.
-		hideWhileTravelling: ["MMM-BTCAud"],
+		hideWhileTravelling: ["MMM-BTCAud", "MMM-CarBattery"],
 		/* middle_center is centre-anchored: main.css gives it top:50% with
 		 * translateY(-50%), so its MIDDLE sits at half the screen height. A top
 		 * margin therefore does not move it down - it makes the block taller and

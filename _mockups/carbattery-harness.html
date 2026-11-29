@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MMM-CarBattery harness</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../modules/MMM-CarBattery/MMM-CarBattery.css">
+<style>
+  /* Runs the real module's getDom() against fixed states, at mirror size. */
+  body { margin: 0; padding: 24px; background: #000; color: #fff; font-family: "Roboto Condensed", sans-serif; }
+  .grid { display: grid; grid-template-columns: repeat(3, 400px); gap: 28px 40px; }
+  .cell h2 { font: 400 11px sans-serif; color: #555; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<div class="grid" id="grid"></div>
+<script>
+  var config = { timeFormat: 24 };
+  var Module = { register: function (name, def) { window.__def = def; } };
+</script>
+<script src="../modules/MMM-CarBattery/MMM-CarBattery.js"></script>
+<script>
+  const now = Date.now();
+  const cases = [
+    ["Parked", { data: { pct: 76, rangeKm: 318, charging: false, minutesToFull: null, seen: now - 5 * 60e3 }, error: null, checked: now }],
+    ["Charging", { data: { pct: 42, rangeKm: 176, charging: true, minutesToFull: 155, seen: now }, error: null, checked: now }],
+    ["Charging, no time yet", { data: { pct: 88, rangeKm: 370, charging: true, minutesToFull: null, seen: now }, error: null, checked: now }],
+    ["Low", { data: { pct: 12, rangeKm: 48, charging: false, minutesToFull: null, seen: now }, error: null, checked: now }],
+    ["Car silent 9 h", { data: { pct: 64, rangeKm: 270, charging: false, minutesToFull: null, seen: now - 9 * 3600e3 }, error: null, checked: now }],
+    ["HA down, last reading kept", { data: { pct: 64, rangeKm: 270, charging: false, minutesToFull: null, seen: now }, error: "Home Assistant unreachable (ECONNREFUSED)", checked: now }],
+    ["No token yet", { data: null, error: "no Home Assistant token at ~/.config/mm-ha.token", checked: now }],
+    ["Full", { data: { pct: 100, rangeKm: 420, charging: false, minutesToFull: null, seen: now }, error: null, checked: now }],
+    ["Empty", { data: { pct: 0, rangeKm: 0, charging: false, minutesToFull: null, seen: now }, error: null, checked: now }],
+  ];
+  const grid = document.getElementById("grid");
+  for (const [label, state] of cases) {
+    const m = Object.assign({}, window.__def);
+    m.config = Object.assign({}, m.defaults);
+    m.state = state;
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.innerHTML = `<h2>${label}</h2>`;
+    cell.appendChild(m.getDom());
+    grid.appendChild(cell);
+  }
+</script>
+</body>
+</html>
