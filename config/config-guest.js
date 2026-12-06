@@ -105,6 +105,20 @@ let config = {
 			}
 		},
 		{
+			module: "MMM-CarBattery",
+			position: "middle_center",
+			config: {
+				label: "Zeekr 7X",
+				haUrl: "http://homeassistant.local",
+				entities: {
+					battery: "sensor.vehicles_zeekr_7x_battery_level",
+					range: "sensor.vehicles_zeekr_7x_range",
+					charging: "binary_sensor.vehicles_zeekr_7x_charging_status",
+					remaining: "sensor.vehicles_zeekr_7x_charging_time_remaining",
+				},
+			}
+		},
+		{
 			/* Our own ticker, in place of the stock newsfeed module.
 			 *
 			 * The stock one polls every five minutes and sends no cache

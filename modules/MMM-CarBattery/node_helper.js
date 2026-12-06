@@ -91,8 +91,15 @@ module.exports = NodeHelper.create({
 		const pct = num(battery);
 		if (pct === null) throw new Error(`${config.entities.battery} is ${battery.state}`);
 
-		// "HH:MM" left to full; only populated while charging.
-		const left = remaining && /^\d{1,3}:\d{2}$/.test(remaining.state) ? remaining.state.split(":").map(Number) : null;
+		// Time left to full, only while charging. BYD gives "HH:MM", Zeekr
+		// "2h 53m" or "45m"; anything else ("Not charging") means no time.
+		const toMinutes = (t) => {
+			let m = /^(\d{1,3}):(\d{2})$/.exec(t);
+			if (m) return Number(m[1]) * 60 + Number(m[2]);
+			m = /^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?$/i.exec(t);
+			return m && (m[1] || m[2]) ? Number(m[1] || 0) * 60 + Number(m[2] || 0) : null;
+		};
+		const left = remaining ? toMinutes(String(remaining.state).trim()) : null;
 		// last_reported moves on every write from the integration, even when the
 		// value is unchanged; last_updated only on a change. Older HA lacks the first.
 		const seen = Date.parse(battery.last_reported || battery.last_updated);
@@ -101,7 +108,7 @@ module.exports = NodeHelper.create({
 			pct: Math.max(0, Math.min(100, Math.round(pct))),
 			rangeKm: num(range) === null ? null : Math.round(num(range)),
 			charging: charging ? charging.state === "on" : false,
-			minutesToFull: left ? left[0] * 60 + left[1] : null,
+			minutesToFull: left,
 			seen: Number.isFinite(seen) ? seen : null,
 		};
 	},

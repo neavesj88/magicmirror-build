@@ -1,8 +1,9 @@
 # MMM-CarBattery
 
 The car's battery as a battery icon, read from Home Assistant. Built for a BYD
-through [hass-byd-vehicle](https://github.com/jkaberg/hass-byd-vehicle); any
-integration with a battery-percentage sensor works.
+through [hass-byd-vehicle](https://github.com/jkaberg/hass-byd-vehicle) and a Zeekr through
+[zeekr_ev](https://github.com/Fryyyyy/zeekr_homeassistant); any integration with a
+battery-percentage sensor works. One block per car in `config.js`; each polls on its own.
 
 | State | Shows |
 |---|---|
@@ -40,7 +41,7 @@ Hidden together with MMM-BTCAud while MMM-WallyMap shows a trip.
 | `entities.battery` | `"sensor.atto_3_battery_level"` | required, percent |
 | `entities.range` | `"sensor.atto_3_range"` | optional, km |
 | `entities.charging` | `"binary_sensor.atto_3_charging"` | optional, `on` while charging |
-| `entities.remaining` | `"sensor.atto_3_charge_remaining_time"` | optional, `HH:MM` left to full |
+| `entities.remaining` | `"sensor.atto_3_charge_remaining_time"` | optional, time left to full: `HH:MM` (BYD) or `2h 53m` / `45m` (Zeekr) |
 | `updateInterval` | `60` | seconds between reads from Home Assistant |
 | `staleHours` | `6` | dim once the car hasn't reported for this long |
 | `lowPercent` | `20` | at or below, the outline dims and the % goes bold |
