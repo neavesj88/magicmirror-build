@@ -31,7 +31,7 @@ make the panel brighter than the display board's own setting.
 | Top bar | Update notice, only shown when MagicMirror itself has a new release |
 | Top left | Clock and a public-holiday calendar |
 | Top right | Current weather and the forecast |
-| Middle | [MMM-WallyMap](../modules/MMM-WallyMap) travel map while a trip is live; otherwise [MMM-BTCAud](../modules/MMM-BTCAud), the BTC/AUD price with a 7-day chart, and under it [MMM-CarBattery](../modules/MMM-CarBattery), the car's battery from Home Assistant |
+| Middle | [MMM-WallyMap](../modules/MMM-WallyMap) travel map while a trip is live; otherwise [MMM-BTCAud](../modules/MMM-BTCAud), the BTC/AUD price with a 7-day chart, and under it [MMM-CarBattery](../modules/MMM-CarBattery), the Atto 3 and Zeekr 7X batteries from Home Assistant |
 | Bottom bar | [MMM-Newswire](../modules/MMM-Newswire) news ticker |
 
 ### How the news ticker behaves

@@ -19,8 +19,8 @@ Complete build scripts and config for a MagicMirror² smart mirror kiosk.
   (2.36.0 on the live unit as of 12 Sep 2026; upstream latest is 2.37.0)
 - Weston compositor (MM² defaults to Wayland)
 - Custom MMM-BTCAud module (BTC/AUD price + 7-day chart)
-- Custom MMM-CarBattery module (the car's battery as a battery icon under the BTC
-  price, read from Home Assistant; token stays on the device)
+- Custom MMM-CarBattery module (the Atto 3 and Zeekr 7X batteries as battery icons
+  under the BTC price, read from Home Assistant; token stays on the device)
 - Custom MMM-WallyMap module (white wireframe map of the current trip, pulled
   from the "Where's Wally" travel feed on neaves.au; hides itself when home)
 - Custom MMM-Newswire module (news ticker across eight feeds — S2 Underground's
@@ -157,7 +157,7 @@ config/
                            #   display output detected via xrandr
 modules/
   MMM-BTCAud/              # Custom BTC/AUD price + chart module
-  MMM-CarBattery/          # Car battery from Home Assistant (see its README)
+  MMM-CarBattery/          # Car batteries from Home Assistant (see its README)
   MMM-WallyMap/            # Wireframe travel map from the neaves.au travel feed
   MMM-Newswire/            # Low-bandwidth news ticker (see its README)
 docs/
