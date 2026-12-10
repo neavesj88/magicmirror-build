@@ -11,9 +11,10 @@ Module.register("MMM-CarBattery", {
 			range: "sensor.atto_3_range",
 			charging: "binary_sensor.atto_3_charging",
 			remaining: "sensor.atto_3_charge_remaining_time",
+			updated: "sensor.atto_3_telemetry_last_updated",
 		},
 		updateInterval: 60, // seconds; HA is local, BYD polling is HA's job
-		staleHours: 6, // dimmed, with "x h ago", once the car hasn't reported for this long
+		staleHours: 6, // dimmed, with "x h ago", once HA hasn't heard from the car's service for this long
 		lowPercent: 20,
 		animationSpeed: 1000,
 	},

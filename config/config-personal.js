@@ -101,6 +101,7 @@ let config = {
 					range: "sensor.atto_3_range",
 					charging: "binary_sensor.atto_3_charging",
 					remaining: "sensor.atto_3_charge_remaining_time",
+					updated: "sensor.atto_3_telemetry_last_updated",
 				},
 			}
 		},
@@ -115,6 +116,7 @@ let config = {
 					range: "sensor.vehicles_zeekr_7x_range",
 					charging: "binary_sensor.vehicles_zeekr_7x_charging_status",
 					remaining: "sensor.vehicles_zeekr_7x_charging_time_remaining",
+					updated: "sensor.vehicles_zeekr_7x_vehicle_status",
 				},
 			}
 		},

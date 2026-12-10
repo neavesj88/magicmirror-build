@@ -77,11 +77,12 @@ module.exports = NodeHelper.create({
 			return res.json();
 		};
 
-		const [battery, range, charging, remaining] = await Promise.all([
+		const [battery, range, charging, remaining, updated] = await Promise.all([
 			get(config.entities.battery, true),
 			get(config.entities.range, false),
 			get(config.entities.charging, false),
 			get(config.entities.remaining, false),
+			get(config.entities.updated, false),
 		]);
 
 		const num = (s) => {
@@ -100,9 +101,15 @@ module.exports = NodeHelper.create({
 			return m && (m[1] || m[2]) ? Number(m[1] || 0) * 60 + Number(m[2] || 0) : null;
 		};
 		const left = remaining ? toMinutes(String(remaining.state).trim()) : null;
-		// last_reported moves on every write from the integration, even when the
-		// value is unchanged; last_updated only on a change. Older HA lacks the first.
-		const seen = Date.parse(battery.last_reported || battery.last_updated);
+		// When HA last heard from the car's service. The BYD and Zeekr
+		// integrations only write the battery sensor when the % changes, so a
+		// car asleep overnight would look silent; `updated` names an entity
+		// they write on every poll. Older HA lacks last_reported.
+		const times = [battery, range, charging, remaining, updated]
+			.filter(Boolean)
+			.map((e) => Date.parse(e.last_reported || e.last_updated))
+			.filter(Number.isFinite);
+		const seen = times.length ? Math.max(...times) : NaN;
 
 		return {
 			pct: Math.max(0, Math.min(100, Math.round(pct))),
