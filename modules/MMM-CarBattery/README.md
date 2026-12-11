@@ -9,8 +9,8 @@ battery-percentage sensor works. One block per car in `config.js`; each polls on
 |---|---|
 | Parked | fill + %, `ATTO 3 · 318 KM` |
 | Charging | bolt, moving light, `ATTO 3 · FULL BY 14:30` (or `CHARGING` until the car reports a time) |
-| HA hasn't heard from the car's service for `staleHours` | dimmed, `ATTO 3 · 9 H AGO` |
-| Home Assistant unreachable | last reading, dimmed, `ATTO 3 · OFFLINE` |
+| HA hasn't heard from the car's service for `staleHours` | `ATTO 3 · 9 H AGO` |
+| Home Assistant unreachable | last reading, `ATTO 3 · OFFLINE` |
 | Nothing read yet | one dim line saying why |
 
 Hidden together with MMM-BTCAud while MMM-WallyMap shows a trip.
@@ -42,10 +42,10 @@ Hidden together with MMM-BTCAud while MMM-WallyMap shows a trip.
 | `entities.range` | `"sensor.atto_3_range"` | optional, km |
 | `entities.charging` | `"binary_sensor.atto_3_charging"` | optional, `on` while charging |
 | `entities.remaining` | `"sensor.atto_3_charge_remaining_time"` | optional, time left to full: `HH:MM` (BYD) or `2h 53m` / `45m` (Zeekr) |
-| `entities.updated` | `"sensor.atto_3_telemetry_last_updated"` | optional, any entity the integration writes on every poll (Zeekr: `sensor.vehicles_zeekr_7x_vehicle_status`). The battery sensor is only written when the % changes, so without this a parked car dims overnight |
+| `entities.updated` | `"sensor.atto_3_telemetry_last_updated"` | optional, any entity the integration writes on every poll (Zeekr: `sensor.vehicles_zeekr_7x_vehicle_status`). The battery sensor is only written when the % changes, so without this a parked car reads "x h ago" overnight |
 | `updateInterval` | `60` | seconds between reads from Home Assistant |
-| `staleHours` | `6` | dim once the car hasn't reported for this long |
-| `lowPercent` | `20` | at or below, the outline dims and the % goes bold |
+| `staleHours` | `6` | "x h ago" once HA hasn't heard from the car's service for this long |
+| `lowPercent` | `20` | at or below, the % goes bold |
 
 `entities` is replaced as a whole, not merged: give all five, or `null` for
 any you don't want.

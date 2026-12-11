@@ -14,7 +14,7 @@ Module.register("MMM-CarBattery", {
 			updated: "sensor.atto_3_telemetry_last_updated",
 		},
 		updateInterval: 60, // seconds; HA is local, BYD polling is HA's job
-		staleHours: 6, // dimmed, with "x h ago", once HA hasn't heard from the car's service for this long
+		staleHours: 6, // "x h ago" under the battery once HA hasn't heard from the car's service for this long
 		lowPercent: 20,
 		animationSpeed: 1000,
 	},
@@ -63,7 +63,6 @@ Module.register("MMM-CarBattery", {
 
 		const d = s.data;
 		const stale = d.seen !== null && Date.now() - d.seen > this.config.staleHours * 3600 * 1000;
-		if (stale || s.error) wrap.classList.add("carbatt-stale");
 		if (d.charging && !stale) wrap.classList.add("carbatt-charging");
 		if (d.pct <= this.config.lowPercent) wrap.classList.add("carbatt-low");
 
